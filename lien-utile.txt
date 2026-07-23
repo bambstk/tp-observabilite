@@ -1,0 +1,38 @@
+- Terraform / Infrastructure as Code
+
+Azure Provider (azurerm) : https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs
+Doc Terraform sur Azure : https://learn.microsoft.com/fr-fr/azure/developer/terraform/
+
+- Azure Monitor managed service for Prometheus
+
+Vue d'ensemble : https://learn.microsoft.com/fr-fr/azure/azure-monitor/essentials/prometheus-metrics-overview
+Remote_write et authentification (managed identity) : https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/prometheus-remote-write
+Data Collection Rules / Endpoints : https://learn.microsoft.com/fr-fr/azure/azure-monitor/essentials/data-collection-rule-overview
+
+- Application Insights / OpenTelemetry
+
+Azure Monitor OpenTelemetry pour Python : https://learn.microsoft.com/fr-fr/azure/azure-monitor/app/opentelemetry-enable?tabs=python
+Concepts Application Insights : https://learn.microsoft.com/fr-fr/azure/azure-monitor/app/app-insights-overview
+
+- Azure Managed Grafana
+
+Vue d'ensemble : https://learn.microsoft.com/fr-fr/azure/managed-grafana/overview
+Rôles RBAC Grafana : https://learn.microsoft.com/fr-fr/azure/managed-grafana/how-to-permissions
+
+- KQL et PromQL
+
+Référence rapide KQL : https://learn.microsoft.com/fr-fr/azure/data-explorer/kql-quick-reference
+PromQL basics (doc Prometheus officielle, pas Microsoft) : https://prometheus.io/docs/prometheus/latest/querying/basics/
+
+- Azure App Service (Python)
+
+Déploiement Python / Oryx : https://learn.microsoft.com/fr-fr/azure/app-service/configure-language-python
+
+- Réseau / Sécurité
+
+Groupes de sécurité réseau (NSG) : https://learn.microsoft.com/fr-fr/azure/virtual-network/network-security-groups-overview
+Identités managées : https://learn.microsoft.com/fr-fr/entra/identity/managed-identities-azure-resources/overview
+
+- Comparaison / mise en perspective (pour la question AKS)
+
+Prometheus sur AKS (Azure Monitor for containers) : https://learn.microsoft.com/fr-fr/azure/azure-monitor/containers/kubernetes-monitoring-enable

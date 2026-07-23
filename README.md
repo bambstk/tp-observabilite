@@ -61,6 +61,7 @@ Le dossier `app/` contient une application Flask avec des routes pensées pour l
 
 ### Déployer sur l'App Service
 
+avant le déploiement faut bien que toute l'archi terraform soit en place, bien apply comme il faut.
 ```bash
 cd tp-observability/app
 
@@ -68,14 +69,26 @@ cd tp-observability/app
 # `az webapp deployment source config-zip` (dépréciée), qui a en plus déjà
 # produit un zip mal structuré en pratique (app.py pas à la racine du zip).
 az webapp up \
-  --name app-alderic-hoarau-tf \
-  --resource-group rg-formateur-prf2026 \
+  --name app-<mon-blaze-en-gros>-tf \
+  --resource-group <mon-rg-en-gros> \
   --runtime "PYTHON:3.11"
+
+# mais ton IA est ancienne mon vieux, sur la doc ça précise que az webapp up est dépreciée et ça conseille d'utiliser az webapp deploy à la place (aucune trace de az webapp deployment, ça a du être supprimé)
 ```
+Donc on en suivant la [doc de az webapp deploy](https://learn.microsoft.com/en-us/cli/azure/webapp?view=azure-cli-latest#az-webapp-deploy), on déploie comme ça :  
+```bash
+az webapp config appsettings set --name app-buambinho-tf-dvlp --resource-group lzniberRG --settings SCM_DO_BUILD_DURING_DEPLOYMENT=true
+# ça c'est pour que ça build auto depuis le zip
+az webapp deploy --name app-buambinho-tf-dvlp --resource-group lzniberRG --src-path .\app\app.zip
+
+```
+
 
 > ⚠️ Azure fait le `pip install -r requirements.txt` automatiquement à la réception du zip (via Oryx). Le premier déploiement peut prendre 5-10 min.
 
-> ⚠️ **Ne configure jamais de startup command manuel du type `gunicorn --bind=0.0.0.0:8000 app:app`** en cas de 404 — c'est une fausse bonne idée qui casse le déploiement autrement. Quand Oryx build l'app, le code réel est servi depuis `/tmp/<uid>` (pas `/home/site/wwwroot`, qui ne contient qu'un `output.tar.zst` compressé) ; la détection Flask automatique d'Azure sait gérer cette extraction, mais une commande de démarrage personnalisée la court-circuite entièrement et cherche `app.py` au mauvais endroit — d'où `ModuleNotFoundError: No module named 'app'`. Testé et confirmé en conditions réelles. Si l'app répond 404 ou 503 après déploiement, attends plutôt la fin du build (`az webapp log tail --name <app> --resource-group <rg>`) et vérifie qu'aucun startup command n'est déjà configuré (`az webapp config show --query appCommandLine`) ; si un est déjà là, vide-le : `az webapp config set --name <app> --resource-group <rg> --startup-file ""`.
+> ⚠️ **Ne configure jamais de startup command manuel du type `gunicorn --bind=0.0.0.0:8000 app:app`** en cas de 404 — c'est une fausse bonne idée qui casse le déploiement autrement. Quand Oryx build l'app, le code réel est servi depuis `/tmp/<uid>` (pas `/home/site/wwwroot`, qui ne contient qu'un `output.tar.zst` compressé) ; la détection Flask automatique d'Azure sait gérer cette extraction, mais une commande de démarrage personnalisée la court-circuite entièrement et cherche `app.py` au mauvais endroit — d'où `ModuleNotFoundError: No module named 'app'`. Testé et confirmé en conditions réelles. Si l'app répond 404 ou 503 après déploiement, attends plutôt la fin du build (`az webapp log tail --name <app> --resource-group <rg>`) et vérifie qu'aucun startup command n'est déjà configuré (`az webapp config show --query appCommandLine`) ; si un est déjà là, vide-le : `az webapp config set --name <app> --resource-group <rg> --startup-file ""`.  
+
+j'ai aucune idée de ce que ça veut dire tout ça (au dessus)
 
 Vérifie que ça tourne :
 ```bash
