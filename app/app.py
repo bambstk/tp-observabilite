@@ -1,6 +1,8 @@
 import time
 import logging
 import os
+from azure.monitor.opentelemetry import configure_azure_monitor
+from prometheus_flask_exporter import PrometheusMetrics
 from flask import Flask, jsonify
 from prometheus_flask_exporter import PrometheusMetrics
 from prometheus_client import Counter
@@ -36,6 +38,21 @@ log_erreurs_total = Counter(
     "log_erreurs_total",
     "Nombre de logs ERROR ou plus critiques emis par l'application",
 )
+
+configure_azure_monitor(
+    connection_string=os.environ["APPLICATIONINSIGHTS_CONNECTION_STRING"]
+)
+
+metrics = PrometheusMetrics(app)
+
+erreurs_gauge = metrics.gauge(
+    'log_erreurs_total', "Nombre d'erreurs détectées dans server.log"
+)
+
+@erreurs_gauge.set_function
+def compter_erreurs():
+    result = parse_logs(config["api"]["log_file"])
+    return result["error_count"] + result["critical_count"]
 
 
 class CompteurErreursHandler(logging.Handler):
