@@ -42,5 +42,12 @@ resource "azurerm_linux_function_app" "fn" {
       "APPLICATIONINSIGHTS_CONNECTION_STRING" = var.app_insights_connection_string
     })
 
+  lifecycle {
+  ignore_changes = [
+    site_config[0].application_insights_connection_string,
+    app_settings["APPLICATIONINSIGHTS_CONNECTION_STRING"]   # optionnel, si tu préfères ne pas gérer cette clé via Terraform
+  ]
+}
+
   tags = var.tags
 }

@@ -26,7 +26,7 @@ resource "azurerm_linux_web_app" "app" {
     health_check_eviction_time_in_min = 10
   }
   app_settings = merge(var.app_settings, {
-      "APPLICATIONINSIGHTS_CONNECTION_STRING"      = var.app_insights_connection_string
+      "APPLICATIONINSIGHTS_CONNECTION_STRING"      = "appi_insights_connection_string"
       "ApplicationInsightsAgent_EXTENSION_VERSION" = "~3"
       "SCM_DO_BUILD_DURING_DEPLOYMENT" = "true"
     })

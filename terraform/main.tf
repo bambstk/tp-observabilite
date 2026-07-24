@@ -48,7 +48,7 @@ module "storage" {
 
 module "app_service" {
   source                         = "./modules/app-service"
-  app_insights_connection_string = module.observability.app_insights_connection_string
+  app_insights_connection_string = module.observability.appi_insights_connection_string
   owner                          = var.owner
   resource_group_name            = data.azurerm_resource_group.rg.name
   service_plan_id                = data.azurerm_service_plan.shared.id
@@ -110,4 +110,52 @@ module "observability" {
   function_app_url = "https://${module.function_app.default_hostname}"
 
   alert_email = "ton.email@example.com"
+}
+
+# ── pour vm prometheus (Étape tp-prometh grafana) ─────────────────────────────────────────────────────────
+# appeler le module "./modules/prometheus"
+
+# IP publique
+resource "azurerm_public_ip" "prometheus_pip" {
+  name                = "pip-prometheus-${var.owner}-dvlp"
+  resource_group_name = data.azurerm_resource_group.rg.name
+  location            = data.azurerm_resource_group.rg.location
+  allocation_method   = "Static"
+  sku                 = "Standard"
+}
+
+# NIC
+resource "azurerm_network_interface" "prometheus_nic" {
+  name                = "nic-prometheus-${var.owner}-dvlp"
+  resource_group_name = data.azurerm_resource_group.rg.name
+  location            = data.azurerm_resource_group.rg.location
+
+  ip_configuration {
+    name                          = "internal"
+    subnet_id                     = module.network.subnet_frontend_id   # ou un subnet dédié
+    private_ip_address_allocation = "Dynamic"
+    public_ip_address_id          = azurerm_public_ip.prometheus_pip.id
+  }
+}
+
+# Module Prometheus
+module "prometheus" {
+  source = "./modules/prometheus"
+  owner                 = var.owner
+  resource_group_name   = data.azurerm_resource_group.rg.name
+  location              = data.azurerm_resource_group.rg.location
+  network_interface_id  = azurerm_network_interface.prometheus_nic.id
+  tags                  = local.tags
+}
+
+
+# ── pour grafana (Étape tp-prometh grafana) ─────────────────────────────────────────────────────────
+# appeler le module "./modules/grafana"
+module "grafana" {
+  source = "./modules/grafana"
+  owner               = var.owner
+  resource_group_name = data.azurerm_resource_group.rg.name
+  location            = data.azurerm_resource_group.rg.location
+  tags                = local.tags
+  scope_for_monitoring_reader = data.azurerm_resource_group.rg.id   # comme dans l'énoncé
 }

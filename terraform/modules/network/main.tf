@@ -34,12 +34,7 @@ resource "azurerm_subnet" "backend" {
   address_prefixes     = ["10.0.2.0/24"]
 }
 
-# TODO (3/4) : créer un NSG avec 3 règles pour subnet-frontend
-#
-# Nom    : "nsg-frontend-${var.owner}-tf"
-# Règles : Allow-HTTP (100), Allow-HTTPS (110), Deny-All-Inbound (4000)
-#
-# Documentation : https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/network_security_group
+# créer un NSG avec 3 règles pour subnet-frontend
 
 resource "azurerm_network_security_group" "nsg" {
   name                = "nsg-frontend-${var.owner}-tf-dvlp"
@@ -68,6 +63,30 @@ resource "azurerm_network_security_group" "nsg" {
     protocol                   = "Tcp"
     source_port_range          = "443"
     destination_port_range     = "443"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
+  # ajouter Allow-ssh (port 22, priorité 120, action Allow)
+  security_rule {
+    name                       = "Allow-ssh"
+    priority                   = 120
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "22"
+    destination_port_range     = "22"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
+  # ajouter Allow-prometheus (port 9090, priorité 130, action Allow)
+  security_rule {
+    name                       = "Allow-prometheus"
+    priority                   = 130
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "9090"
+    destination_port_range     = "9090"
     source_address_prefix      = "*"
     destination_address_prefix = "*"
   }

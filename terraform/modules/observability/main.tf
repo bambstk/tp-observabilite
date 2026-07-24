@@ -48,7 +48,7 @@ resource "azurerm_monitor_diagnostic_setting" "app_service" {
   target_resource_id         = var.app_service_id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.law.id
 
-  metric {
+  enabled_metric {
     category = "AllMetrics"
   }
 }
@@ -58,7 +58,7 @@ resource "azurerm_monitor_diagnostic_setting" "func_app" {
   target_resource_id         = var.function_app_id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.law.id
 
-  metric {
+  enabled_metric {
     category = "AllMetrics"
   }
 }
@@ -68,9 +68,15 @@ resource "azurerm_monitor_diagnostic_setting" "store_blob" {
   target_resource_id         = "${var.storage_account_id}/blobServices/default"
   log_analytics_workspace_id = azurerm_log_analytics_workspace.law.id
 
-  metric {
+  enabled_metric {
     category = "AllMetrics"
   }
+
+  lifecycle {
+  ignore_changes = [
+    enabled_metric
+  ]
+}
 }
 
 # test de disponibilité selon les regions en gros
@@ -166,4 +172,12 @@ resource "azurerm_monitor_metric_alert" "http5xx" {
   action {
     action_group_id = azurerm_monitor_action_group.team.id
   }
+}
+resource "azurerm_application_insights" "appi" {
+  name                = "appi-monitoring-${var.owner}-dvlp"
+  resource_group_name = var.resource_group_name
+  location            = var.location
+  workspace_id        = azurerm_log_analytics_workspace.law.id
+  application_type    = "web"
+  tags                = var.tags
 }
